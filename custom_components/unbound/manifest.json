@@ -1,0 +1,12 @@
+{
+  "domain": "unbound",
+  "name": "Unbound DNS",
+  "codeowners": ["@swater2k"],
+  "config_flow": true,
+  "documentation": "https://github.com/swater2k/ha-unbound",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/swater2k/ha-unbound/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

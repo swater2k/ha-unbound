@@ -1,0 +1,236 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Unbound",
+        "description": "Voraussetzung: remote-control mit control-use-cert in der Unbound-Konfiguration.",
+        "data": {
+          "host": "Host",
+          "port": "Control-Port",
+          "use_tls": "TLS mit Client-Zertifikat verwenden",
+          "server_cert": "Server-Zertifikat (unbound_server.pem)",
+          "control_cert": "Client-Zertifikat (unbound_control.pem)",
+          "control_key": "Client-Schlüssel (unbound_control.key)"
+        },
+        "data_description": {
+          "host": "IP oder Hostname des Unbound-Servers.",
+          "port": "Wert von control-port, standardmäßig 8953.",
+          "use_tls": "Nur abschalten, wenn control-use-cert auf no steht.",
+          "server_cert": "Vollständigen Dateiinhalt inklusive BEGIN- und END-Zeile einfügen.",
+          "control_cert": "Vollständigen Dateiinhalt inklusive BEGIN- und END-Zeile einfügen.",
+          "control_key": "Vollständigen Dateiinhalt einfügen. Er liegt im Config-Entry und wird in den Diagnosedaten ausgeblendet."
+        }
+      },
+      "reconfigure": {
+        "title": "Unbound",
+        "description": "Verbindungseinstellungen ändern oder Zertifikate ersetzen.",
+        "data": {
+          "host": "Host",
+          "port": "Control-Port",
+          "use_tls": "TLS mit Client-Zertifikat verwenden",
+          "server_cert": "Server-Zertifikat (unbound_server.pem)",
+          "control_cert": "Client-Zertifikat (unbound_control.pem)",
+          "control_key": "Client-Schlüssel (unbound_control.key)"
+        },
+        "data_description": {
+          "host": "IP oder Hostname des Unbound-Servers.",
+          "port": "Wert von control-port, standardmäßig 8953.",
+          "use_tls": "Nur abschalten, wenn control-use-cert auf no steht.",
+          "server_cert": "Vollständigen Dateiinhalt inklusive BEGIN- und END-Zeile einfügen.",
+          "control_cert": "Vollständigen Dateiinhalt inklusive BEGIN- und END-Zeile einfügen.",
+          "control_key": "Vollständigen Dateiinhalt einfügen. Er liegt im Config-Entry und wird in den Diagnosedaten ausgeblendet."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kontrollkanal nicht erreichbar. Port, Firewall und die Reihenfolge der control-interface-Einträge prüfen.",
+      "invalid_response": "Verbindung steht, aber die Antwort ist keine Unbound-Statistik.",
+      "invalid_pem": "Zertifikat oder Schlüssel fehlt oder ist kein PEM-Format.",
+      "unknown": "Unerwarteter Fehler"
+    },
+    "abort": {
+      "already_configured": "Diese Unbound-Instanz ist bereits eingerichtet.",
+      "reconfigure_successful": "Neukonfiguration erfolgreich.",
+      "different_instance": "Host und Port gehören zu einer anderen Unbound-Instanz."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Unbound-Optionen",
+        "data": {
+          "scan_interval": "Abfrageintervall",
+          "allow_control": "Steuerbefehle erlauben"
+        },
+        "data_description": {
+          "scan_interval": "Wie oft die Statistik gelesen wird.",
+          "allow_control": "Fügt Buttons zum Leeren des Caches und Neuladen der Konfiguration hinzu."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "queries_5m": {
+        "name": "Abfragen (5 min)"
+      },
+      "queries_1h": {
+        "name": "Abfragen (1 h)"
+      },
+      "cache_hit_rate_5m": {
+        "name": "Cache-Trefferquote (5 min)"
+      },
+      "cache_hit_rate_total": {
+        "name": "Cache-Trefferquote (seit Start)"
+      },
+      "queries_total": {
+        "name": "Abfragen gesamt"
+      },
+      "cache_hits_total": {
+        "name": "Cache-Treffer"
+      },
+      "cache_miss_total": {
+        "name": "Cache-Fehlschläge"
+      },
+      "prefetch_total": {
+        "name": "Prefetches"
+      },
+      "expired_total": {
+        "name": "Abgelaufene Antworten"
+      },
+      "recursive_replies_total": {
+        "name": "Rekursive Antworten"
+      },
+      "servfail_1h": {
+        "name": "SERVFAIL (1 h)"
+      },
+      "rcode_servfail_total": {
+        "name": "SERVFAIL gesamt"
+      },
+      "rcode_nxdomain_total": {
+        "name": "NXDOMAIN"
+      },
+      "rcode_noerror_total": {
+        "name": "NOERROR"
+      },
+      "rcode_refused_total": {
+        "name": "REFUSED"
+      },
+      "rcode_formerr_total": {
+        "name": "FORMERR"
+      },
+      "rcode_nodata_total": {
+        "name": "NODATA"
+      },
+      "dnssec_secure_total": {
+        "name": "DNSSEC validiert"
+      },
+      "dnssec_bogus_24h": {
+        "name": "DNSSEC-Fehler (24 h)"
+      },
+      "dnssec_bogus_total": {
+        "name": "DNSSEC-Bogus-Antworten"
+      },
+      "rrset_bogus_total": {
+        "name": "DNSSEC-Bogus-RRsets"
+      },
+      "response_time_median_1h": {
+        "name": "Antwortzeit Median (1 h)"
+      },
+      "response_time_p95_1h": {
+        "name": "Antwortzeit p95 (1 h)"
+      },
+      "recursion_time_avg": {
+        "name": "Ø Rekursionszeit"
+      },
+      "recursion_time_median": {
+        "name": "Median Rekursionszeit"
+      },
+      "requestlist_current": {
+        "name": "Einträge in Warteschlange"
+      },
+      "requestlist_max": {
+        "name": "Maximale Warteschlange"
+      },
+      "requestlist_overwritten_total": {
+        "name": "Warteschlange überschrieben"
+      },
+      "requestlist_exceeded_total": {
+        "name": "Warteschlange übergelaufen"
+      },
+      "query_type_a_total": {
+        "name": "Abfragen Typ A"
+      },
+      "query_type_aaaa_total": {
+        "name": "Abfragen Typ AAAA"
+      },
+      "query_type_https_total": {
+        "name": "Abfragen Typ HTTPS"
+      },
+      "query_type_ptr_total": {
+        "name": "Abfragen Typ PTR"
+      },
+      "queries_tcp_total": {
+        "name": "Abfragen über TCP"
+      },
+      "queries_tls_total": {
+        "name": "Abfragen über TLS"
+      },
+      "queries_ipv6_total": {
+        "name": "Abfragen über IPv6"
+      },
+      "queries_ratelimited_total": {
+        "name": "Ratelimitierte Abfragen"
+      },
+      "unwanted_queries_total": {
+        "name": "Unerwünschte Abfragen"
+      },
+      "unwanted_replies_total": {
+        "name": "Unerwünschte Antworten"
+      },
+      "msg_cache_entries": {
+        "name": "Einträge Message-Cache"
+      },
+      "rrset_cache_entries": {
+        "name": "Einträge RRset-Cache"
+      },
+      "infra_cache_entries": {
+        "name": "Einträge Infra-Cache"
+      },
+      "key_cache_entries": {
+        "name": "Einträge Key-Cache"
+      },
+      "memory_total": {
+        "name": "Speichernutzung"
+      },
+      "memory_rrset_cache": {
+        "name": "Speicher RRset-Cache"
+      },
+      "memory_message_cache": {
+        "name": "Speicher Message-Cache"
+      },
+      "started": {
+        "name": "Gestartet"
+      },
+      "version": {
+        "name": "Version"
+      }
+    },
+    "binary_sensor": {
+      "reachable": {
+        "name": "Erreichbar"
+      },
+      "dnssec_problem": {
+        "name": "DNSSEC-Problem"
+      }
+    },
+    "button": {
+      "flush_cache": {
+        "name": "Cache leeren"
+      },
+      "reload": {
+        "name": "Konfiguration neu laden"
+      }
+    }
+  }
+}

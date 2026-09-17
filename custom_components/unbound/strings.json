@@ -1,0 +1,236 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Unbound",
+        "description": "Requires remote-control with control-use-cert in the Unbound configuration.",
+        "data": {
+          "host": "Host",
+          "port": "Control port",
+          "use_tls": "Use TLS with client certificate",
+          "server_cert": "Server certificate (unbound_server.pem)",
+          "control_cert": "Client certificate (unbound_control.pem)",
+          "control_key": "Client key (unbound_control.key)"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the Unbound server.",
+          "port": "Value of control-port, 8953 by default.",
+          "use_tls": "Turn off only if control-use-cert is set to no.",
+          "server_cert": "Paste the full file content including the BEGIN and END lines.",
+          "control_cert": "Paste the full file content including the BEGIN and END lines.",
+          "control_key": "Paste the full file content. It is stored in the config entry and hidden in diagnostics."
+        }
+      },
+      "reconfigure": {
+        "title": "Unbound",
+        "description": "Change the connection settings or replace the certificates.",
+        "data": {
+          "host": "Host",
+          "port": "Control port",
+          "use_tls": "Use TLS with client certificate",
+          "server_cert": "Server certificate (unbound_server.pem)",
+          "control_cert": "Client certificate (unbound_control.pem)",
+          "control_key": "Client key (unbound_control.key)"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the Unbound server.",
+          "port": "Value of control-port, 8953 by default.",
+          "use_tls": "Turn off only if control-use-cert is set to no.",
+          "server_cert": "Paste the full file content including the BEGIN and END lines.",
+          "control_cert": "Paste the full file content including the BEGIN and END lines.",
+          "control_key": "Paste the full file content. It is stored in the config entry and hidden in diagnostics."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Control channel not reachable. Check the port, the firewall and whether the TCP interface is listed first in remote-control.",
+      "invalid_response": "Connected, but the answer is not Unbound statistics.",
+      "invalid_pem": "Certificate or key is missing or not in PEM format.",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This Unbound instance is already configured.",
+      "reconfigure_successful": "Reconfiguration successful.",
+      "different_instance": "Host and port belong to a different Unbound instance."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Unbound options",
+        "data": {
+          "scan_interval": "Polling interval",
+          "allow_control": "Allow control commands"
+        },
+        "data_description": {
+          "scan_interval": "How often statistics are read.",
+          "allow_control": "Adds buttons for flushing the cache and reloading the configuration."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "queries_5m": {
+        "name": "Queries (5 min)"
+      },
+      "queries_1h": {
+        "name": "Queries (1 h)"
+      },
+      "cache_hit_rate_5m": {
+        "name": "Cache hit rate (5 min)"
+      },
+      "cache_hit_rate_total": {
+        "name": "Cache hit rate (since start)"
+      },
+      "queries_total": {
+        "name": "Queries total"
+      },
+      "cache_hits_total": {
+        "name": "Cache hits"
+      },
+      "cache_miss_total": {
+        "name": "Cache misses"
+      },
+      "prefetch_total": {
+        "name": "Prefetches"
+      },
+      "expired_total": {
+        "name": "Expired answers served"
+      },
+      "recursive_replies_total": {
+        "name": "Recursive replies"
+      },
+      "servfail_1h": {
+        "name": "SERVFAIL (1 h)"
+      },
+      "rcode_servfail_total": {
+        "name": "SERVFAIL total"
+      },
+      "rcode_nxdomain_total": {
+        "name": "NXDOMAIN"
+      },
+      "rcode_noerror_total": {
+        "name": "NOERROR"
+      },
+      "rcode_refused_total": {
+        "name": "REFUSED"
+      },
+      "rcode_formerr_total": {
+        "name": "FORMERR"
+      },
+      "rcode_nodata_total": {
+        "name": "NODATA"
+      },
+      "dnssec_secure_total": {
+        "name": "DNSSEC validated"
+      },
+      "dnssec_bogus_24h": {
+        "name": "DNSSEC failures (24 h)"
+      },
+      "dnssec_bogus_total": {
+        "name": "DNSSEC bogus answers"
+      },
+      "rrset_bogus_total": {
+        "name": "DNSSEC bogus RRsets"
+      },
+      "response_time_median_1h": {
+        "name": "Response time median (1 h)"
+      },
+      "response_time_p95_1h": {
+        "name": "Response time p95 (1 h)"
+      },
+      "recursion_time_avg": {
+        "name": "Average recursion time"
+      },
+      "recursion_time_median": {
+        "name": "Median recursion time"
+      },
+      "requestlist_current": {
+        "name": "Request list entries"
+      },
+      "requestlist_max": {
+        "name": "Request list maximum"
+      },
+      "requestlist_overwritten_total": {
+        "name": "Request list overwritten"
+      },
+      "requestlist_exceeded_total": {
+        "name": "Request list exceeded"
+      },
+      "query_type_a_total": {
+        "name": "Queries type A"
+      },
+      "query_type_aaaa_total": {
+        "name": "Queries type AAAA"
+      },
+      "query_type_https_total": {
+        "name": "Queries type HTTPS"
+      },
+      "query_type_ptr_total": {
+        "name": "Queries type PTR"
+      },
+      "queries_tcp_total": {
+        "name": "Queries over TCP"
+      },
+      "queries_tls_total": {
+        "name": "Queries over TLS"
+      },
+      "queries_ipv6_total": {
+        "name": "Queries over IPv6"
+      },
+      "queries_ratelimited_total": {
+        "name": "Rate limited queries"
+      },
+      "unwanted_queries_total": {
+        "name": "Unwanted queries"
+      },
+      "unwanted_replies_total": {
+        "name": "Unwanted replies"
+      },
+      "msg_cache_entries": {
+        "name": "Message cache entries"
+      },
+      "rrset_cache_entries": {
+        "name": "RRset cache entries"
+      },
+      "infra_cache_entries": {
+        "name": "Infra cache entries"
+      },
+      "key_cache_entries": {
+        "name": "Key cache entries"
+      },
+      "memory_total": {
+        "name": "Memory usage"
+      },
+      "memory_rrset_cache": {
+        "name": "Memory RRset cache"
+      },
+      "memory_message_cache": {
+        "name": "Memory message cache"
+      },
+      "started": {
+        "name": "Started"
+      },
+      "version": {
+        "name": "Version"
+      }
+    },
+    "binary_sensor": {
+      "reachable": {
+        "name": "Reachable"
+      },
+      "dnssec_problem": {
+        "name": "DNSSEC problem"
+      }
+    },
+    "button": {
+      "flush_cache": {
+        "name": "Flush cache"
+      },
+      "reload": {
+        "name": "Reload configuration"
+      }
+    }
+  }
+}
