@@ -58,14 +58,22 @@ class UnboundCoordinator(DataUpdateCoordinator[UnboundData]):
         self._servfail = CounterWindow(WINDOW_1H)
         self._bogus = CounterWindow(WINDOW_24H)
         self._histogram = HistogramWindow(WINDOW_1H)
+        self._last_status: UnboundStatus | None = None
 
     async def _async_update_data(self) -> UnboundData:
         try:
             stats = await self.client.stats()
-            status = await self.client.status()
         except UnboundError as err:
             raise UpdateFailed(str(err)) from err
-        return self._process(stats, status, time.monotonic())
+
+        # status liefert nur Version, Module und Threads. Scheitert er, etwa
+        # während Unbound gerade neu lädt, reicht der letzte bekannte Stand –
+        # die Statistik allein hält alle Sensoren am Leben.
+        try:
+            self._last_status = await self.client.status()
+        except UnboundError as err:
+            _LOGGER.debug("status fehlgeschlagen, nutze letzten Stand: %s", err)
+        return self._process(stats, self._last_status, time.monotonic())
 
     def _process(
         self, stats: UnboundStats, status: UnboundStatus | None, now: float

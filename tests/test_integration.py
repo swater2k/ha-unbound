@@ -172,3 +172,31 @@ async def test_options_and_diagnostics(hass: HomeAssistant, config_entry) -> Non
     assert diag["entry"]["data"]["host"] == "**REDACTED**"
     assert diag["entry"]["data"]["control_key"] == "**REDACTED**"
     assert diag["raw_stats"]["total.num.queries"] == 129
+
+
+async def test_status_failure_does_not_fail_update(hass: HomeAssistant, config_entry) -> None:
+    """Nur stats ist Pflicht; ein fehlschlagender status-Befehl bleibt folgenlos."""
+    from custom_components.unbound.protocol import UnboundCommandError
+
+    patcher, client = _patch_client()
+    await _setup(hass, config_entry, patcher)
+    assert hass.states.get("sensor.unbound_version").state == "1.22.0"
+
+    client.status = AsyncMock(side_effect=UnboundCommandError("busy"))
+    await config_entry.runtime_data.coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    assert hass.states.get("binary_sensor.unbound_reachable").state == "on"
+    assert hass.states.get("sensor.unbound_version").state == "1.22.0"  # letzter Stand
+    assert hass.states.get("sensor.unbound_queries_total").state == "129.0"
+
+
+async def test_status_failure_on_first_start(hass: HomeAssistant, config_entry) -> None:
+    from custom_components.unbound.protocol import UnboundCommandError
+
+    patcher, client = _patch_client()
+    client.status = AsyncMock(side_effect=UnboundCommandError("busy"))
+    await _setup(hass, config_entry, patcher)
+    assert config_entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.unbound_version").state == "unknown"
+    assert hass.states.get("sensor.unbound_queries_total").state == "129.0"
