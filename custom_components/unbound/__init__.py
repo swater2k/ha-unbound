@@ -1,5 +1,3 @@
-"""Unbound-DNS-Integration für Home Assistant."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -32,7 +30,7 @@ type UnboundConfigEntry = ConfigEntry[UnboundRuntimeData]
 
 
 async def async_build_client(hass: HomeAssistant, data: dict) -> UnboundControlClient:
-    """Client inklusive TLS-Kontext erzeugen (Dateizugriffe im Executor)."""
+    """Liest Dateien im Executor."""
     context = None
     if data.get(CONF_USE_TLS, True):
         context = await hass.async_add_executor_job(

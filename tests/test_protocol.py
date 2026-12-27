@@ -1,5 +1,3 @@
-"""Parser und Client des unbound-control-Protokolls."""
-
 from __future__ import annotations
 
 import asyncio
@@ -54,7 +52,7 @@ def test_memory_and_caches(stats: UnboundStats) -> None:
 
 def test_histogram(stats: UnboundStats) -> None:
     hist = stats.histogram
-    assert hist.count == 122  # entspricht den rekursiven Antworten
+    assert hist.count == 122
     median = hist.quantile(0.5)
     assert 0.032768 <= median <= 0.065536
     p95 = hist.quantile(0.95)
@@ -87,11 +85,7 @@ def test_status() -> None:
     assert "control(ssl)" in status.options
 
 
-# --------------------------------------------------------------------------- #
-# Client gegen einen lokalen Testserver (Klartext, wie control-use-cert: no)
-# --------------------------------------------------------------------------- #
-
-pytestmark = pytest.mark.usefixtures("socket_enabled")  # echte Sockets für den Testserver
+pytestmark = pytest.mark.usefixtures("socket_enabled")  # Der Testserver braucht echte Sockets.
 
 
 async def _serve(response: str, received: list[str]):

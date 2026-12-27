@@ -1,5 +1,3 @@
-"""Steuerbefehle (nur wenn in den Optionen freigegeben)."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass

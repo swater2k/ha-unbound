@@ -1,14 +1,9 @@
-"""Client und Parser für das ``unbound-control``-Protokoll.
+"""Client und Parser für das Protokoll von ``unbound-control``.
 
-Unbound bietet keine HTTP-API. Der Kontrollkanal ist ein zeilenbasiertes
-Protokoll auf einem TCP-Port (Standard 8953), üblicherweise mit TLS und
-Client-Zertifikat abgesichert:
+Unbound hat keine HTTP-API. Der Client sendet die Zeile ``UBCT1 <befehl>`` und liest, bis der
+Server die Verbindung schließt.
 
-    1. Verbindung aufbauen (TLS, Client-Zertifikat)
-    2. ``UBCT1 <befehl>\\n`` senden
-    3. Antwortzeilen lesen, bis der Server die Verbindung schließt
-
-Dieses Modul kennt kein Home Assistant und ist dadurch isoliert testbar.
+Dieses Modul importiert Home Assistant nicht. Deshalb sind Tests ohne Home Assistant möglich.
 """
 
 from __future__ import annotations
@@ -26,43 +21,37 @@ PROTOCOL_MAGIC = "UBCT1"
 DEFAULT_PORT = 8953
 DEFAULT_TIMEOUT = 10
 
-# Befehle, die nur lesen – alles andere verändert den laufenden Dienst.
+# Alle anderen Befehle ändern den laufenden Dienst.
 READ_ONLY_COMMANDS = frozenset({"stats", "stats_noreset", "status", "list_forwards", "list_stubs"})
 
 
 class UnboundError(Exception):
-    """Basisfehler."""
+    pass
 
 
 class UnboundConnectionError(UnboundError):
-    """Host nicht erreichbar, Zeitüberschreitung oder TLS-Fehler."""
+    pass
 
 
 class UnboundCommandError(UnboundError):
-    """Unbound lehnt den Befehl ab."""
-
-
-# --------------------------------------------------------------------------- #
-# TLS
-# --------------------------------------------------------------------------- #
+    pass
 
 
 def create_ssl_context(
     server_cert_pem: str, client_cert_pem: str, client_key_pem: str
 ) -> ssl.SSLContext:
-    """SSL-Kontext wie ``unbound-control``: eigenes Zertifikat, kein Hostname-Check.
+    """SSL-Kontext wie bei ``unbound-control``, ohne Prüfung des Hostnamens.
 
-    Die von ``unbound-control-setup`` erzeugten Zertifikate lauten auf den
-    Namen ``unbound`` und passen daher nie zur IP-Adresse. Geprüft wird
-    stattdessen, ob der Server genau das hinterlegte Zertifikat vorweist.
-    Blockierende Dateizugriffe – in Home Assistant im Executor aufrufen.
+    Die Zertifikate von ``unbound-control-setup`` gelten für den Namen ``unbound``, nicht für die
+    IP-Adresse. Der Client prüft deshalb, ob der Server genau das hinterlegte Zertifikat sendet.
+    Die Funktion blockiert. Home Assistant muss sie im Executor aufrufen.
     """
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     context.check_hostname = False
     context.verify_mode = ssl.CERT_REQUIRED
     context.load_verify_locations(cadata=server_cert_pem)
 
-    # load_cert_chain akzeptiert nur Dateien, deshalb kurzlebige Temporärdateien.
+    # load_cert_chain liest nur Dateien. Deshalb sind temporäre Dateien nötig.
     directory = tempfile.mkdtemp(prefix="unbound-control-")
     cert_path = os.path.join(directory, "client.pem")
     key_path = os.path.join(directory, "client.key")
@@ -80,14 +69,7 @@ def create_ssl_context(
     return context
 
 
-# --------------------------------------------------------------------------- #
-# Client
-# --------------------------------------------------------------------------- #
-
-
 class UnboundControlClient:
-    """Führt Befehle über den Kontrollkanal aus."""
-
     def __init__(
         self,
         host: str,
@@ -101,7 +83,6 @@ class UnboundControlClient:
         self._timeout = timeout
 
     async def send(self, command: str) -> str:
-        """Sendet einen Befehl und liefert die Antwort als Text."""
         try:
             async with asyncio.timeout(self._timeout):
                 reader, writer = await asyncio.open_connection(
@@ -123,7 +104,7 @@ class UnboundControlClient:
             raise UnboundConnectionError(f"TLS-Fehler: {err}") from err
         except OSError as err:
             raise UnboundConnectionError(
-                f"Verbindung zu {self.host}:{self.port} fehlgeschlagen: {err}"
+                f"Die Verbindung zu {self.host}:{self.port} ist fehlgeschlagen: {err}"
             ) from err
 
         text = payload.decode("utf-8", errors="replace")
@@ -133,20 +114,15 @@ class UnboundControlClient:
         return text
 
     async def stats(self, reset: bool = False) -> UnboundStats:
-        """Statistik abrufen; ``stats_noreset`` lässt die Zähler unangetastet."""
+        """``stats_noreset`` ändert die Zähler nicht."""
         return UnboundStats.from_text(await self.send("stats" if reset else "stats_noreset"))
 
     async def status(self) -> UnboundStatus:
         return UnboundStatus.from_text(await self.send("status"))
 
 
-# --------------------------------------------------------------------------- #
-# Parser
-# --------------------------------------------------------------------------- #
-
-
 def parse_stats(text: str) -> dict[str, float]:
-    """``key=value``-Zeilen in ein Dict wandeln; unlesbare Zeilen werden übergangen."""
+    """Ignoriert Zeilen, die nicht lesbar sind."""
     values: dict[str, float] = {}
     for line in text.splitlines():
         key, sep, raw = line.strip().partition("=")
@@ -166,7 +142,7 @@ _HISTOGRAM_RE = re.compile(
 
 @dataclass(frozen=True, slots=True)
 class Histogram:
-    """Antwortzeit-Histogramm: (obere Grenze in Sekunden, Anzahl) je Klasse."""
+    """Jede Klasse enthält (obere Grenze in Sekunden, Anzahl)."""
 
     buckets: tuple[tuple[float, float], ...]
 
@@ -175,7 +151,7 @@ class Histogram:
         return sum(count for _, count in self.buckets)
 
     def quantile(self, q: float) -> float | None:
-        """Quantil-Schätzung; innerhalb der getroffenen Klasse wird interpoliert."""
+        """Schätzt das Quantil mit Interpolation innerhalb der Klasse."""
         total = self.count
         if total <= 0:
             return None
@@ -191,7 +167,7 @@ class Histogram:
         return lower
 
     def minus(self, older: Histogram) -> Histogram | None:
-        """Differenz zweier Stände; None, wenn zwischenzeitlich zurückgesetzt wurde."""
+        """Liefert None, wenn die Zähler zwischen den Ständen neu begonnen haben."""
         old = dict(older.buckets)
         diff: list[tuple[float, float]] = []
         for upper, count in self.buckets:
@@ -203,8 +179,6 @@ class Histogram:
 
 
 class UnboundStats:
-    """Normalisierte Sicht auf eine ``stats``-Antwort."""
-
     def __init__(self, values: dict[str, float]) -> None:
         self.values = values
 
@@ -212,14 +186,13 @@ class UnboundStats:
     def from_text(cls, text: str) -> UnboundStats:
         values = parse_stats(text)
         if "total.num.queries" not in values:
-            raise UnboundCommandError("Antwort enthält keine Unbound-Statistik")
+            raise UnboundCommandError("Die Antwort enthält keine Statistik von Unbound")
         return cls(values)
 
     def get(self, key: str, default: float | None = None) -> float | None:
         return self.values.get(key, default)
 
     def prefixed(self, prefix: str) -> dict[str, float]:
-        """Alle Werte unter einem Präfix, Schlüssel ohne diesen Präfix."""
         return {
             key[len(prefix) :]: value
             for key, value in self.values.items()
@@ -232,7 +205,6 @@ class UnboundStats:
 
     @property
     def cache_hit_rate(self) -> float | None:
-        """Trefferquote seit dem Start, in Prozent."""
         queries = self.get("total.num.queries") or 0
         if queries <= 0:
             return None
@@ -258,8 +230,6 @@ _STATUS_LINE = re.compile(r"^(?P<key>[a-z ]+):\s*(?P<value>.+)$")
 
 @dataclass(frozen=True, slots=True)
 class UnboundStatus:
-    """Antwort von ``status``."""
-
     version: str | None
     verbosity: int | None
     threads: int | None

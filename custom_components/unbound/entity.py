@@ -1,5 +1,3 @@
-"""Basis-Entity."""
-
 from __future__ import annotations
 
 from homeassistant.const import CONF_HOST
@@ -12,8 +10,6 @@ from .coordinator import UnboundCoordinator
 
 
 class UnboundEntity(CoordinatorEntity[UnboundCoordinator]):
-    """Gemeinsame Geräteinformationen."""
-
     _attr_has_entity_name = True
 
     def __init__(

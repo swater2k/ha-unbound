@@ -15,10 +15,10 @@
         "data_description": {
           "host": "IP address or hostname of the Unbound server.",
           "port": "Value of control-port, 8953 by default.",
-          "use_tls": "Turn off only if control-use-cert is set to no.",
+          "use_tls": "Turn off only if control-use-cert has the value no.",
           "server_cert": "Paste the full file content including the BEGIN and END lines.",
           "control_cert": "Paste the full file content including the BEGIN and END lines.",
-          "control_key": "Paste the full file content. It is stored in the config entry and hidden in diagnostics."
+          "control_key": "Paste the full file content. The config entry keeps this value. The diagnostics do not contain it."
         }
       },
       "reconfigure": {
@@ -35,15 +35,15 @@
         "data_description": {
           "host": "IP address or hostname of the Unbound server.",
           "port": "Value of control-port, 8953 by default.",
-          "use_tls": "Turn off only if control-use-cert is set to no.",
+          "use_tls": "Turn off only if control-use-cert has the value no.",
           "server_cert": "Paste the full file content including the BEGIN and END lines.",
           "control_cert": "Paste the full file content including the BEGIN and END lines.",
-          "control_key": "Paste the full file content. It is stored in the config entry and hidden in diagnostics."
+          "control_key": "Paste the full file content. The config entry keeps this value. The diagnostics do not contain it."
         }
       }
     },
     "error": {
-      "cannot_connect": "Control channel not reachable. Check the port, the firewall and whether the TCP interface is listed first in remote-control.",
+      "cannot_connect": "The control channel is not available. Check the port and the firewall. The TCP interface must be the first entry in remote-control.",
       "invalid_response": "Connected, but the answer is not Unbound statistics.",
       "invalid_pem": "Certificate or key is missing or not in PEM format.",
       "unknown": "Unexpected error"
@@ -63,7 +63,7 @@
           "allow_control": "Allow control commands"
         },
         "data_description": {
-          "scan_interval": "How often statistics are read.",
+          "scan_interval": "Time between two polls.",
           "allow_control": "Adds buttons for flushing the cache and reloading the configuration."
         }
       }

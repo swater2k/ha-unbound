@@ -1,5 +1,3 @@
-"""Sensoren."""
-
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -48,8 +46,6 @@ _PERCENT: dict[str, Any] = {
 
 @dataclass(frozen=True, kw_only=True)
 class UnboundSensorDescription(SensorEntityDescription):
-    """``key`` verweist auf einen Wert aus UnboundData.values."""
-
     attrs_fn: Callable[[UnboundData], dict[str, Any] | None] | None = None
 
 
@@ -59,7 +55,6 @@ def _d(key: str, **kw: Any) -> UnboundSensorDescription:
 
 
 SENSORS: tuple[UnboundSensorDescription, ...] = (
-    # Abfragen und Cache
     _d("queries_5m", state_class=MEAS, icon="mdi:dns",
        attrs_fn=lambda d: {"query_types": d.values.get("query_types") or {}}),
     _d("queries_1h", state_class=MEAS, icon="mdi:dns"),
@@ -77,7 +72,6 @@ SENSORS: tuple[UnboundSensorDescription, ...] = (
        entity_registry_enabled_default=False),
     _d("recursive_replies_total", state_class=TOTAL, icon="mdi:sitemap",
        entity_registry_enabled_default=False),
-    # Antwortcodes
     _d("servfail_1h", state_class=MEAS, icon="mdi:alert-circle"),
     _d("rcode_servfail_total", state_class=TOTAL, icon="mdi:alert-circle",
        entity_registry_enabled_default=False),
@@ -90,14 +84,12 @@ SENSORS: tuple[UnboundSensorDescription, ...] = (
        entity_registry_enabled_default=False),
     _d("rcode_nodata_total", state_class=TOTAL, icon="mdi:database-off",
        entity_registry_enabled_default=False),
-    # DNSSEC
     _d("dnssec_secure_total", state_class=TOTAL, icon="mdi:shield-check"),
     _d("dnssec_bogus_24h", state_class=MEAS, icon="mdi:shield-alert"),
     _d("dnssec_bogus_total", state_class=TOTAL, icon="mdi:shield-alert",
        entity_registry_enabled_default=False),
     _d("rrset_bogus_total", state_class=TOTAL, icon="mdi:shield-alert",
        entity_registry_enabled_default=False),
-    # Laufzeit
     _d("response_time_median_1h", icon="mdi:timer-outline", **_MS),
     _d("response_time_p95_1h", icon="mdi:timer-alert-outline", **_MS),
     _d("recursion_time_avg", icon="mdi:timer-outline", entity_registry_enabled_default=False,
@@ -110,7 +102,6 @@ SENSORS: tuple[UnboundSensorDescription, ...] = (
     _d("requestlist_overwritten_total", state_class=TOTAL, icon="mdi:playlist-remove",
        entity_registry_enabled_default=False),
     _d("requestlist_exceeded_total", state_class=TOTAL, icon="mdi:playlist-remove"),
-    # Abfragetypen und Transport
     _d("query_type_a_total", state_class=TOTAL, icon="mdi:tag",
        entity_registry_enabled_default=False),
     _d("query_type_aaaa_total", state_class=TOTAL, icon="mdi:tag",
@@ -129,7 +120,6 @@ SENSORS: tuple[UnboundSensorDescription, ...] = (
     _d("unwanted_queries_total", state_class=TOTAL, icon="mdi:filter-remove",
        entity_registry_enabled_default=False),
     _d("unwanted_replies_total", state_class=TOTAL, icon="mdi:filter-remove"),
-    # Caches und Speicher
     _d("msg_cache_entries", state_class=MEAS, icon="mdi:database"),
     _d("rrset_cache_entries", state_class=MEAS, icon="mdi:database"),
     _d("infra_cache_entries", state_class=MEAS, icon="mdi:database",
@@ -141,7 +131,6 @@ SENSORS: tuple[UnboundSensorDescription, ...] = (
        **_BYTES),
     _d("memory_message_cache", entity_category=DIAG, entity_registry_enabled_default=False,
        **_BYTES),
-    # Prozess
     _d("started", device_class=SensorDeviceClass.TIMESTAMP, entity_category=DIAG),
     _d("version", entity_category=DIAG, icon="mdi:tag-check",
        attrs_fn=lambda d: {"modules": d.values.get("modules") or [],

@@ -1,5 +1,3 @@
-"""Config- und Options-Flow."""
-
 from __future__ import annotations
 
 import logging
@@ -79,7 +77,7 @@ def _normalize(user_input: dict[str, Any]) -> dict[str, Any]:
 
 
 async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, str]:
-    """Verbindung testen; leeres Dict bedeutet Erfolg."""
+    """Liefert ein leeres Dict, wenn die Verbindung funktioniert."""
     if data[CONF_USE_TLS]:
         missing = [
             key

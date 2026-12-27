@@ -1,5 +1,3 @@
-"""Setup, Entitäten, Fensterwerte, Buttons, Config-Flow."""
-
 from __future__ import annotations
 
 from contextlib import ExitStack
@@ -27,7 +25,6 @@ def _stats(text: str = REAL_STATS) -> UnboundStats:
 
 
 def _patch_client(stats_side_effect=None, status=None):
-    """Patcht den Client-Aufbau in Setup und Config-Flow."""
     client = AsyncMock()
     client.stats = AsyncMock(side_effect=stats_side_effect or (lambda: _stats()))
     client.status = AsyncMock(return_value=status or UnboundStatus.from_text(STATUS_TEXT))
@@ -64,18 +61,16 @@ async def test_entities(hass: HomeAssistant, config_entry) -> None:
     assert hass.states.get("sensor.unbound_started").state.startswith("20")
 
     cache_rate = hass.states.get("sensor.unbound_cache_hit_rate_5_min")
-    assert cache_rate.state == "unknown"  # erst ab dem zweiten Abruf
+    assert cache_rate.state == "unknown"  # Diese Werte gibt es erst ab dem zweiten Abruf.
 
     queries = hass.states.get("sensor.unbound_queries_5_min")
     assert queries.attributes["query_types"] == {"A": 115, "AAAA": 14}
 
-    # Speicher wird in MB angezeigt
     memory = hass.states.get("sensor.unbound_memory_usage")
     assert float(memory.state) == pytest.approx(2.201740, abs=0.001)
 
     reg = er.async_get(hass)
     assert reg.async_get("sensor.unbound_queries_type_a").disabled_by is not None
-    # Buttons erscheinen nur, wenn Steuerbefehle erlaubt sind
     assert hass.states.get("button.unbound_flush_cache") is None
 
 
@@ -94,7 +89,7 @@ async def test_window_values_and_reset(hass: HomeAssistant, config_entry) -> Non
     assert hass.states.get("sensor.unbound_queries_5_min").state == "100.0"
     assert hass.states.get("sensor.unbound_cache_hit_rate_5_min").state == "80.0"
 
-    # Unbound-Neustart: Zähler fallen zurück, das Fenster bleibt monoton
+    # Nach einem Neustart von Unbound beginnen die Zähler neu.
     restarted = REAL_STATS.replace("total.num.queries=129", "total.num.queries=10")
     client.stats = AsyncMock(return_value=_stats(restarted))
     await coordinator.async_refresh()
@@ -133,7 +128,7 @@ async def test_config_flow(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.FORM
 
-    # TLS an, aber keine Zertifikate
+    # TLS ist an, aber die Zertifikate fehlen.
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {**ENTRY_DATA, "use_tls": True}
     )
@@ -175,7 +170,6 @@ async def test_options_and_diagnostics(hass: HomeAssistant, config_entry) -> Non
 
 
 async def test_status_failure_does_not_fail_update(hass: HomeAssistant, config_entry) -> None:
-    """Nur stats ist Pflicht; ein fehlschlagender status-Befehl bleibt folgenlos."""
     from custom_components.unbound.protocol import UnboundCommandError
 
     patcher, client = _patch_client()
@@ -187,7 +181,7 @@ async def test_status_failure_does_not_fail_update(hass: HomeAssistant, config_e
     await hass.async_block_till_done()
 
     assert hass.states.get("binary_sensor.unbound_reachable").state == "on"
-    assert hass.states.get("sensor.unbound_version").state == "1.22.0"  # letzter Stand
+    assert hass.states.get("sensor.unbound_version").state == "1.22.0"
     assert hass.states.get("sensor.unbound_queries_total").state == "129.0"
 
 

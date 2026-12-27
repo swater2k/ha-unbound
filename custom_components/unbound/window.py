@@ -1,8 +1,7 @@
-"""Rollierende Zeitfenster über Unbound-Zähler.
+"""Zeitfenster über Zähler von Unbound.
 
-Unbound zählt seit dem Start des Dienstes. Nach einem Neustart fallen die
-Werte auf null zurück; der Tracker führt sie dennoch monoton fort, damit
-Fensterwerte wie "Abfragen der letzten 5 Minuten" stimmen.
+Nach einem Neustart beginnen die Zähler bei null. Der Tracker zählt trotzdem weiter. Deshalb
+bleiben Werte wie „Abfragen der letzten 5 Minuten“ richtig.
 """
 
 from __future__ import annotations
@@ -50,8 +49,6 @@ class CounterWindow:
 
 
 class HistogramWindow:
-    """Antwortzeit-Histogramme über ein Zeitfenster."""
-
     def __init__(self, max_age: float) -> None:
         self.max_age = max_age
         self._points: deque[tuple[float, Histogram]] = deque()

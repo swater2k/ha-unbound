@@ -1,5 +1,3 @@
-"""Binary-Sensoren."""
-
 from __future__ import annotations
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
@@ -25,8 +23,6 @@ async def async_setup_entry(
 
 
 class UnboundReachable(UnboundEntity, BinarySensorEntity):
-    """Ob der Kontrollkanal antwortet."""
-
     _attr_translation_key = "reachable"
     _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
 
@@ -43,8 +39,6 @@ class UnboundReachable(UnboundEntity, BinarySensorEntity):
 
 
 class UnboundDnssecProblem(UnboundEntity, BinarySensorEntity):
-    """An, wenn Unbound in den letzten 24 Stunden DNSSEC-Fehler gemeldet hat."""
-
     _attr_translation_key = "dnssec_problem"
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
 

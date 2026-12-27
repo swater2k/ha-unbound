@@ -1,5 +1,3 @@
-"""DataUpdateCoordinator für Unbound."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -34,8 +32,6 @@ class UnboundData:
 
 
 class UnboundCoordinator(DataUpdateCoordinator[UnboundData]):
-    """Fragt ``stats_noreset`` und ``status`` ab und leitet Fensterwerte ab."""
-
     config_entry: ConfigEntry
 
     def __init__(
@@ -66,13 +62,13 @@ class UnboundCoordinator(DataUpdateCoordinator[UnboundData]):
         except UnboundError as err:
             raise UpdateFailed(str(err)) from err
 
-        # status liefert nur Version, Module und Threads. Scheitert er, etwa
-        # während Unbound gerade neu lädt, reicht der letzte bekannte Stand –
-        # die Statistik allein hält alle Sensoren am Leben.
+        # status liefert nur Version, Module und Threads. Der Befehl kann fehlschlagen, während
+        # Unbound neu lädt. Dann genügt der letzte Stand.
         try:
             self._last_status = await self.client.status()
         except UnboundError as err:
-            _LOGGER.debug("status fehlgeschlagen, nutze letzten Stand: %s", err)
+            _LOGGER.debug("Der Befehl status ist fehlgeschlagen. Der letzte Stand gilt "
+                          "weiter: %s", err)
         return self._process(stats, self._last_status, time.monotonic())
 
     def _process(
@@ -81,7 +77,6 @@ class UnboundCoordinator(DataUpdateCoordinator[UnboundData]):
         v: dict[str, Any] = {}
         get = stats.get
 
-        # --- Abfragen und Cache ------------------------------------------- #
         v["queries_total"] = get("total.num.queries")
         v["cache_hits_total"] = get("total.num.cachehits")
         v["cache_miss_total"] = get("total.num.cachemiss")
@@ -90,7 +85,6 @@ class UnboundCoordinator(DataUpdateCoordinator[UnboundData]):
         v["recursive_replies_total"] = get("total.num.recursivereplies")
         v["cache_hit_rate_total"] = stats.cache_hit_rate
 
-        # --- Antwortcodes und DNSSEC -------------------------------------- #
         rcodes = stats.prefixed("num.answer.rcode.")
         for code in RCODES:
             v[f"rcode_{code.lower()}_total"] = rcodes.get(code, 0.0)
@@ -98,7 +92,6 @@ class UnboundCoordinator(DataUpdateCoordinator[UnboundData]):
         v["dnssec_bogus_total"] = get("num.answer.bogus")
         v["rrset_bogus_total"] = get("num.rrset.bogus")
 
-        # --- Abfragetypen und Transport ------------------------------------ #
         types = stats.prefixed("num.query.type.")
         for query_type in QUERY_TYPES:
             v[f"query_type_{query_type.lower()}_total"] = types.get(query_type, 0.0)
@@ -110,7 +103,6 @@ class UnboundCoordinator(DataUpdateCoordinator[UnboundData]):
         v["unwanted_queries_total"] = get("unwanted.queries")
         v["unwanted_replies_total"] = get("unwanted.replies")
 
-        # --- Laufzeit ------------------------------------------------------ #
         v["recursion_time_avg"] = _ms(get("total.recursion.time.avg"))
         v["recursion_time_median"] = _ms(get("total.recursion.time.median"))
         v["requestlist_current"] = get("total.requestlist.current.all")
@@ -118,7 +110,6 @@ class UnboundCoordinator(DataUpdateCoordinator[UnboundData]):
         v["requestlist_overwritten_total"] = get("total.requestlist.overwritten")
         v["requestlist_exceeded_total"] = get("total.requestlist.exceeded")
 
-        # --- Caches und Speicher ------------------------------------------- #
         v["msg_cache_entries"] = get("msg.cache.count")
         v["rrset_cache_entries"] = get("rrset.cache.count")
         v["infra_cache_entries"] = get("infra.cache.count")
@@ -127,7 +118,6 @@ class UnboundCoordinator(DataUpdateCoordinator[UnboundData]):
         v["memory_rrset_cache"] = get("mem.cache.rrset")
         v["memory_message_cache"] = get("mem.cache.message")
 
-        # --- Prozess -------------------------------------------------------- #
         started = None
         if (time_now := get("time.now")) is not None and (up := get("time.up")) is not None:
             started = datetime.fromtimestamp(time_now - up, tz=UTC)
@@ -136,7 +126,6 @@ class UnboundCoordinator(DataUpdateCoordinator[UnboundData]):
         v["threads"] = status.threads if status else stats.threads
         v["modules"] = list(status.modules) if status else []
 
-        # --- Fensterwerte --------------------------------------------------- #
         self._queries.add(now, v["queries_total"] or 0.0)
         self._hits.add(now, v["cache_hits_total"] or 0.0)
         self._servfail.add(now, v["rcode_servfail_total"] or 0.0)
@@ -168,7 +157,6 @@ class UnboundCoordinator(DataUpdateCoordinator[UnboundData]):
         )
 
     async def async_send_command(self, command: str) -> str:
-        """Steuerbefehl ausführen und anschließend neu einlesen."""
         result = await self.client.send(command)
         await self.async_request_refresh()
         return result

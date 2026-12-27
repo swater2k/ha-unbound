@@ -18,7 +18,7 @@
           "use_tls": "Nur abschalten, wenn control-use-cert auf no steht.",
           "server_cert": "Vollständigen Dateiinhalt inklusive BEGIN- und END-Zeile einfügen.",
           "control_cert": "Vollständigen Dateiinhalt inklusive BEGIN- und END-Zeile einfügen.",
-          "control_key": "Vollständigen Dateiinhalt einfügen. Er liegt im Config-Entry und wird in den Diagnosedaten ausgeblendet."
+          "control_key": "Füge den ganzen Inhalt der Datei ein. Der Konfigurationseintrag speichert diesen Wert. Die Diagnose enthält ihn nicht."
         }
       },
       "reconfigure": {
@@ -38,7 +38,7 @@
           "use_tls": "Nur abschalten, wenn control-use-cert auf no steht.",
           "server_cert": "Vollständigen Dateiinhalt inklusive BEGIN- und END-Zeile einfügen.",
           "control_cert": "Vollständigen Dateiinhalt inklusive BEGIN- und END-Zeile einfügen.",
-          "control_key": "Vollständigen Dateiinhalt einfügen. Er liegt im Config-Entry und wird in den Diagnosedaten ausgeblendet."
+          "control_key": "Füge den ganzen Inhalt der Datei ein. Der Konfigurationseintrag speichert diesen Wert. Die Diagnose enthält ihn nicht."
         }
       }
     },
@@ -63,7 +63,7 @@
           "allow_control": "Steuerbefehle erlauben"
         },
         "data_description": {
-          "scan_interval": "Wie oft die Statistik gelesen wird.",
+          "scan_interval": "Zeit zwischen zwei Abrufen.",
           "allow_control": "Fügt Buttons zum Leeren des Caches und Neuladen der Konfiguration hinzu."
         }
       }

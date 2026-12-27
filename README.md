@@ -9,9 +9,9 @@
   <a href="https://github.com/swater2k/ha-unbound/releases"><img src="https://img.shields.io/github/v/release/swater2k/ha-unbound" alt="Release"></a>
 </p>
 
-A custom integration that brings a self-hosted [Unbound](https://nlnetlabs.nl/projects/unbound/) resolver into Home Assistant: query volume, cache hit rate, response times, answer codes, DNSSEC validation, cache sizes and process status.
+A custom integration that brings a self-hosted [Unbound](https://nlnetlabs.nl/projects/unbound/) resolver into Home Assistant. It shows queries, cache hit rate, response times, answer codes, DNSSEC validation, cache sizes and process status.
 
-Unbound has no HTTP API, so the integration speaks the `unbound-control` protocol directly over TLS with a client certificate — the same channel the command line tool uses. Nothing is installed on the Unbound host.
+Unbound has no HTTP API. Thus, the integration uses the `unbound-control` protocol with TLS and a client certificate. This is the same protocol that the command line tool uses. You do not install software on the Unbound host.
 
 > [!NOTE]
 > Community project, not affiliated with NLnet Labs.
@@ -35,7 +35,7 @@ Unbound has no HTTP API, so the integration speaks the `unbound-control` protoco
 
 ## Unbound configuration
 
-Create the certificates once:
+Create the certificates one time:
 
 ```bash
 unbound-control-setup
@@ -101,24 +101,24 @@ Manual alternative: copy `custom_components/unbound` into your `custom_component
 
 Paste the full file content of each certificate, including the `BEGIN` and `END` lines. Read them on the Unbound host with `cat /etc/unbound/unbound_server.pem`. The integration validates the connection before saving, and hides the key in diagnostics downloads.
 
-The server certificate is used to verify the resolver. Its hostname is not checked, because the generated certificates are issued to the name `unbound` and never match an IP address.
+The integration uses the server certificate to identify the resolver. It does not check the hostname. The certificates are for the name `unbound` and not for an IP address.
 
 ### Options
 
 | Option | Default | Description |
 |---|---|---|
-| Polling interval | `30 s` | How often statistics are read (10–300 s) |
+| Polling interval | `30 s` | Time between two polls (10–300 s) |
 | Allow control commands | off | Adds the flush cache and reload buttons |
 
 ## Entities
 
-Entities marked ✗ are disabled by default and can be enabled in the entity settings.
+By default, entities with ✗ are off. You can enable them in the entity settings.
 
 ### Traffic
 
 | Entity | Type | Default |
 |---|---|---|
-| Queries (5 min) — all query types as attributes | sensor | ✓ |
+| Queries (5 min), all query types as attributes | sensor | ✓ |
 | Queries (1 h) | sensor | ✓ |
 | Cache hit rate (5 min) | sensor (%) | ✓ |
 | Cache hit rate (since start) | sensor (%) | ✗ |
@@ -154,7 +154,7 @@ Entities marked ✗ are disabled by default and can be enabled in the entity set
 
 ### Buttons
 
-Created only when control commands are allowed in the options.
+These buttons exist only if you permit control commands in the options.
 
 | Entity | Command |
 |---|---|
@@ -163,10 +163,10 @@ Created only when control commands are allowed in the options.
 
 ## Notes
 
-- **Rolling windows** (5 min, 1 h, 24 h) are kept in memory and need time to fill up after a Home Assistant restart. A restart of Unbound resets its counters; the integration compensates so window values stay correct.
-- **Response time percentiles** are estimated from Unbound's 40 histogram classes, so they are as precise as those class boundaries allow.
+- **Rolling windows** (5 min, 1 h, 24 h) stay in memory. After a restart of Home Assistant, they are not complete until the window time is over. If Unbound starts again, its counters start at zero. The integration corrects this.
+- **Response time percentiles** are estimates. The integration calculates them from the 40 histogram classes of Unbound.
 - The integration reads with `stats_noreset`, so it never clears counters other tools rely on.
-- **Average recursion time** is measured since the Unbound process started, not over a window.
+- **Average recursion time** starts when the Unbound process starts. It does not use a time window.
 
 ## Removal
 
@@ -180,7 +180,7 @@ Created only when control commands are allowed in the options.
 - **"Connected, but the answer is not Unbound statistics"**: the port answers, but is not Unbound's control channel.
 - **"Certificate or key is missing"**: paste the file content including the `BEGIN` and `END` lines.
 - **Missing sensors for query types or answer codes**: `extended-statistics: yes` is not active.
-- **Diagnostics**: Settings → Devices & services → Unbound DNS → ⋮ → Download diagnostics. Host and certificates are redacted.
+- **Diagnostics**: Settings → Devices & services → Unbound DNS → ⋮ → Download diagnostics. The file does not contain the host or the certificates.
 
 ```yaml
 logger:
